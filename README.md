@@ -1,9 +1,12 @@
 # Aaron A. Funa – Academic Portfolio
 
-The website is a static academic profile with a built-in local editor. Both approved photographs are embedded in index.html so it can be opened and edited as a self-contained file.
+## Safe editing
 
-## Editing
-Open index.html in Chrome or append ?edit=1 to the published website address. Click Edit website, edit outlined text, add or remove entries, and download updated index.html. Replace the repository's index.html with the exported file. Editing a browser copy cannot modify the live site without repository write access.
+Use [Manage your website](https://funaaaronaytona.github.io/manage.html) to prepare articles and upload photos. Every article has its own page. Keep the GitHub Pages source set to **GitHub Actions**. The root index.html is input for the generator and is unsuitable for direct publishing.
+
+For code changes, create a new branch from main named `preview/my-change`. Commit edits there and check the build under Actions. Open a pull request into main, review the changes, and merge when ready. Code on a preview branch is not deployed. A direct commit to main can still publish if checks pass. The checks cannot judge aesthetics or the accuracy of new content.
+
+If a change looks wrong, revert the relevant pull request or restore the affected source files from a known working commit on a fresh preview branch. Review the diff so newer articles and photos are preserved. See [project instructions](AGENTS.md) for the recovery point and tests.
 
 ## Daily research metrics
 - The GitHub Actions workflow runs daily at 08:23 Philippine time (00:23 UTC), on demand, and on pushes to main.

@@ -34,23 +34,50 @@ const directory=[
  ['Community',{extension:'Community projects',synapse:'Program SYNAPSE',talas:'Project TALAS',danao:'Project DANAO'}],
  ['Updates',{news:'News & activities',gallery:'Photo gallery',contact:'Contact'}]
 ]
-const homeStyles=`<style>
-#top .hero-inner{min-height:0;padding-block:clamp(40px,4vw,70px)}
-#top .selected-work{grid-template-columns:auto 1fr auto;align-items:center;gap:16px 30px;padding-block:20px}
-#top .selected-work .selected-label{grid-column:auto}
+const homeStyles=`<style>/* Existing portrait and synapse artwork remain the focus. */
+#top .hero-inner{min-height:0;padding-block:clamp(36px,4vw,64px)}
+#top .hero-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+#top .hero-links a,#top .hero-links a:hover{display:inline-flex;align-items:center;justify-content:center;border:1px solid #9bb9bb;padding:12px 17px;border-radius:5px;color:#fff;font:600 15px/1.25 var(--sans);text-decoration:none;background:#07192866;transition:background .2s,color .2s}
+#top .hero-links a:first-child,#top .hero-links a:hover{color:#081725;background:#f2cf96;border-color:#f2cf96}
+#top .hero-links a:first-child:hover{background:#ffe4b6}
+#top .hero-links .motion{padding:12px 6px}
+#top .selected-work{display:flex;align-items:center;gap:18px 26px;padding-block:19px}
+#top .selected-work .selected-label,#top .selected-work a:last-child{flex:none}
 #top .selected-work a{overflow-wrap:anywhere;line-height:1.35}
-#top .selected-work a:last-child{font:500 15px/1.5 var(--sans)}
-.home-directory{display:grid;grid-template-columns:1.15fr 1fr 1fr .85fr;gap:30px;padding-block:36px 46px}
-.home-directory h2{font:400 clamp(24px,2vw,32px)/1.25 var(--serif);letter-spacing:-.025em;margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid var(--rule);color:var(--ink)}
-.home-directory a{display:block;width:fit-content;color:var(--green);font:500 16px/1.35 var(--sans);padding:7px 0;text-decoration:none}
-.home-directory a:hover,.home-directory a:focus-visible{text-decoration:underline;text-underline-offset:4px}
-@media(max-width:940px){.home-directory{grid-template-columns:1fr 1fr;gap:22px}}
-@media(max-width:700px){#top .selected-work{grid-template-columns:1fr;gap:8px}#top .hero-inner{padding-block:32px}.home-directory{gap:22px 15px;padding-block:26px}.home-directory h2{font-size:21px}.home-directory a{font-size:15px;padding-block:9px}}
-</style>`
+#top .selected-work a:last-child{font:600 15px/1.5 var(--sans);margin-left:auto;color:var(--accent);text-decoration:underline;text-underline-offset:5px}
+#nav a{font-weight:600}
+#nav a[aria-current],#nav a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+.spotlight{padding-block:38px 30px}
+.spotlight h2,.home-directory h2{font:400 clamp(30px,3vw,44px)/1.13 var(--serif);letter-spacing:-.035em;margin:0 0 22px;color:var(--ink)}
+.work-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.work-links a{display:block;color:var(--ink);text-decoration:none}
+.work-links figure{margin:0;overflow:hidden;background:var(--rule);border-radius:5px}
+.work-links img{width:100%;aspect-ratio:1.85;object-fit:cover;object-position:50% 40%;display:block;transition:transform .4s ease}
+.work-links a:last-child img{object-position:50% 49%}
+.work-links small{display:block;font:700 12px/1.5 var(--sans);letter-spacing:.1em;text-transform:uppercase;margin:15px 0 5px;color:var(--green)}
+.work-links strong{display:flex;gap:12px;justify-content:space-between;font:400 clamp(22px,2vw,30px)/1.17 var(--serif);letter-spacing:-.025em}
+.work-links strong:after,.home-directory a:after{content:'→';font:500 21px/1.2 var(--sans);color:var(--green);align-self:flex-start}
+.work-links a:hover strong,.home-directory a:hover{text-decoration:underline;text-underline-offset:4px}
+@media(prefers-reduced-motion:no-preference){body:not(.still) .work-links a:hover img{transform:scale(1.045)}}
+.home-directory{display:grid;grid-template-columns:1.15fr 1fr 1fr .85fr;gap:26px;padding-block:16px 46px}
+.home-directory h2{font-size:clamp(24px,2vw,32px);padding:0 0 12px;border-bottom:2px solid var(--green);margin:0}
+.home-directory a{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--green);font:600 15px/1.4 var(--sans);padding:12px 1px;min-height:46px;text-decoration:none;border-bottom:1px solid var(--rule)}
+.home-directory a:after{font-size:17px;align-self:center}
+.home-directory a:hover{background:color-mix(in srgb,var(--green) 7%,transparent)}
+@media(max-width:940px){.home-directory{grid-template-columns:1fr 1fr;gap:22px}.work-links{gap:16px}#top .hero-links a{padding:11px 12px}}
+@media(max-width:700px){#top .selected-work{display:grid;grid-template-columns:1fr auto;gap:10px}#top .selected-work a:first-of-type{grid-row:2;grid-column:1/-1}#top .hero-inner{padding-block:32px}.home-directory{gap:22px 16px;padding-block:10px 28px}.home-directory h2{font-size:21px}.home-directory a{font-size:14px}.spotlight{padding-block:26px}.work-links{grid-template-columns:1fr;gap:0}.work-links a{display:grid;grid-template-columns:30% 1fr;gap:4px 14px;align-items:center;border-top:1px solid var(--rule);padding:15px 0}.work-links figure{grid-row:1/3;align-self:stretch}.work-links img{height:100%;aspect-ratio:1.2}.work-links small{margin:0;font-size:11px;align-self:end}.work-links strong{font-size:20px;gap:5px;align-self:start}#top .hero-links a{font-size:14px;padding:12px}#top .hero-links{gap:8px}}
+@media(max-width:365px){.home-directory{grid-template-columns:1fr}}</style>`
+const featureList=[
+ ['story-biology','pic0.jpg','Classroom research','What 38 students learned about biomolecules'],
+ ['story-synapse','pic2.jpg','Program SYNAPSE','Nutrition sessions in Barangay Salog'],
+ ['books','book-1.jpg','Books','From a research idea to a written proposal']
+]
+const highlights=`<div class="container spotlight"><h2>Selected work</h2><div class="work-links">${join(featureList.map(([id,img,label,title])=>`<a href="${id}.html"><figure><img src="${img}" alt="" loading="lazy"></figure><small>${label}</small><strong>${title}</strong></a>`))}</div></div>`
 const intro=hero.split('<div class="container"><div class="selected-work">')[0]
 if(intro===hero)throw Error("Homepage introduction marker missing")
 const latest=stories[0]
-page('index','Home',homeStyles+intro+`<div class="container"><div class="selected-work"><span class="selected-label">Latest news</span>${tag(latest.id,latest.title)}${tag('news','All news')}</div></div></div><nav class="container home-directory" aria-label="Browse by section">${join(directory.map(([title,items])=>`<div><h2>${title}</h2>${join(Object.entries(items).map(([key,name])=>tag(key,name)))}</div>`))}</nav>`)
+page('index','Home',homeStyles+intro.replace(/<div class="hero-links">[\s\S]*?<button/, '<div class="hero-links"><a href="research.html">Explore research →</a><a href="about.html">Biography →</a><a href="gallery.html">Gallery →</a><button')+`<div class="container"><div class="selected-work"><span class="selected-label">Latest news</span>${tag(latest.id,latest.title)}${tag('news','All news')}</div></div></div>${highlights}<nav class="container home-directory" aria-label="Browse by section">${join(directory.map(([title,items])=>`<div><h2>${title}</h2>${join(Object.entries(items).map(([key,name])=>tag(key,name)))}</div>`))}</nav>`)
 page('about','Biography & credentials',S.about.replace('Manila · 2023','Manila · 2020–2023').replace('University · 2019','University · 2014–2019').replace('Bicol University · 2014','Bicol University · 2011–2014').replace('Legazpi · 2014','Legazpi · 2013–2014').replace('Bicol University · 2011</','Bicol University · 2007–2011</').replace('Philippines</span></div><div class="edu-row','Philippines · Nursing licensure, 2011 · Teacher licensure, 2014</span></div><div class="edu-row')+section(`<h2>Professional record</h2>${more('career','Appointments and project roles')} &nbsp; ${more('service','Memberships and mentoring')} &nbsp; ${more('awards','Awards')}`))
 const row=([a,b,c])=>`<div class="record"><small>${esc(a)}</small><div><strong>${esc(b)}</strong><small>${esc(c)}</small></div></div>`,list=arr=>join(arr.map(row)),fold=(title,arr,open=false)=>`<details ${open?'open':''}><summary>${title} <small>${arr.length}</small></summary>${list(arr)}</details>`,groupsOf=arr=>[...new Set(arr.map(x=>x[0]))].map(y=>[y,arr.filter(x=>x[0]===y)])
 page('career','Career & appointments',section(`<h2>Clinical practice, teaching and research</h2>${list(D.jobs)}<h2>Research support</h2>${list(D.grants)}`),'about')

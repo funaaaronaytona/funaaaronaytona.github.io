@@ -2,15 +2,15 @@ name: Publish academic website and refresh metrics
 on:
   workflow_dispatch:
   push:
+    branches: [main, 'preview/**']
+  pull_request:
     branches: [main]
   schedule:
     - cron: '23 0 * * *'
 permissions:
   contents: read
-  pages: write
-  id-token: write
 concurrency:
-  group: academic-pages
+  group: academic-pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
@@ -18,21 +18,35 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Test preview without publishing
+        if: github.ref != 'refs/heads/main' || github.event_name == 'pull_request'
+        run: |
+          node scripts/refresh-metrics.mjs --test
+          node scripts/refresh-metrics.mjs --offline
       - name: Test and refresh research metrics
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY || secrets.SERPAPI }}
         run: |
           node scripts/refresh-metrics.mjs --test
           node scripts/refresh-metrics.mjs
+      - name: Verify public pages and navigation
+        run: node scripts/check-portfolio.mjs
       - uses: actions/upload-pages-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist
   deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     needs: build
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
