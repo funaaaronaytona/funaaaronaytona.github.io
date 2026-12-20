@@ -95,33 +95,18 @@ function social(raw){
 async function enrich(html){
  const raw=await fs.readFile('updates.txt','utf8');
  html=html.replace(/<!--posts-->[\s\S]*?<!--endposts-->/,()=> '<!--posts-->'+social(raw)+'<!--endposts-->');
- const books=[...html.matchAll(/data-book="([\w-]+)" href="(https:\/\/www\.8lettersbooks\.com\/shop\/[^"]+)"/g)];
- const catalog=await fetch('https://www.8lettersbooks.com/wp-json/wc/store/v1/products?search=Funa',{signal:AbortSignal.timeout(12000)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).catch(e=>{console.log('Publisher catalog unavailable',e.message);return []});
- await Promise.all(books.map(async ([,id,url])=>{
-  try{
-   const request=async u=>{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error(String(r.status));return r};
-   const product=Array.isArray(catalog)&&catalog.find(p=>p.permalink===url&&/Funa/i.test(p.name)&&/Gabay/i.test(p.name));
-   let src=product?.images?.[0]?.src;
-   if(!src){
-   const page=await (await request(url)).text();
-   if(!/Aaron A\. Funa/i.test(page)||!/Gabay/i.test(page))throw Error('author check');
-   const tags=page.match(/<(?:img|meta)\b[^>]*>/gi)||[];
-   const tag=tags.find(t=>/wp-post-image/i.test(t)&&/uploads\//.test(t))||tags.find(t=>/property=["']og:image["']/i.test(t));
-   src=tag?.match(/\b(?:data-large_image|content)=["']([^"']+)["']/i)?.[1]||tag?.match(/\ssrc=["']([^"']+)["']/i)?.[1];
-   }
-   const image=new URL(src||'',url);
-   if(!/^(www\.)?8lettersbooks\.com$/.test(image.hostname)||image.protocol!=='https:'||!image.pathname.includes('/uploads/')||/placeholder|logo/i.test(image.pathname))throw Error('no product image');
-   const r=await request(image.href),type=r.headers.get('content-type')?.split(';')[0];
-   if(!/^image\/(jpeg|png|webp|avif)$/i.test(type))throw Error('invalid image');
-   const buf=Buffer.from(await r.arrayBuffer());if(buf.length<1500||buf.length>12000000)throw Error('image size');
-   const filename=id+'.'+type.split('/')[1];
-   await fs.writeFile('dist/'+filename,buf);
-   html=html.replace('<!--cover-'+id+'-->','<img alt="" loading="lazy" src="/'+filename+'">');
-   console.log('Publisher cover saved',id,image.pathname,buf.length);
-  }catch(e){console.log('Publisher cover unavailable',id,e.message)}
- }));
- console.log('Publisher covers saved:',(html.match(/<img alt="" loading="lazy" src="\/book-/g)||[]).length);
- return html;
+ const photos=JSON.parse(await fs.readFile('book-photos.json','utf8'));
+ const names=['Nutrition &amp; Diet Therapy','Research 1','Research 2'];
+ for(const [i,name] of names.entries()){
+  const data=Buffer.from(photos[i],'base64');
+  if(data.readUInt16BE(0)!==0xffd8||data.readUInt16BE(data.length-2)!==0xffd9)throw Error('Invalid cover '+i);
+  await fs.writeFile('dist/book-'+i+'.jpg',data);
+  const marker='<!--cover-book-'+i+'-->';
+  if(!html.includes(marker))continue;
+  html=html.replace(marker,'<img loading="lazy" decoding="async" alt="'+name+' by Aaron A. Funa and Renz Alvin E. Gabay" src="/book-'+i+'.jpg">');
+  console.log('Book photo included',i,data.length);
+ }
+ return html.replace('</head>','<style>#books .book{overflow:hidden;padding:0 0 24px;gap:10px}#books .book-product img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 70%;filter:none;margin:0 0 20px}#books .book-product h3,#books .book p{padding-inline:22px}#books .book .text-link{margin:10px 22px 0;margin-top:auto}#books .book-product:hover img{filter:brightness(1.04)}@media(min-width:850px){#books .book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}</style></head>');
 }
 
 async function main(){
