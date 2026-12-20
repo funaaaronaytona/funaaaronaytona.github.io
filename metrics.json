@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "scholar": {
+    "works": 56,
+    "citations": 1035,
+    "hIndex": 17,
+    "i10Index": 21,
+    "checked": "2026-12-20",
+    "source": "Google Scholar public profile",
+    "method": "manual"
+  },
+  "orcid": {
+    "works": 38,
+    "reviews": 19,
+    "reviewedItems": 13,
+    "checked": "2026-12-20",
+    "reviewedItemsChecked": "2026-12-20",
+    "source": "ORCID public record",
+    "method": "manual"
+  }
+}
