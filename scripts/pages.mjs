@@ -25,10 +25,32 @@ function page(id,title,body,group=id){
 }
 let pics=['Students collaborate on a science task in a classroom.','Nursing students practise assessment and documentation in a supervised bedside simulation.','A caregiver and infant take part in Program SYNAPSE.','Project DANAO presents research findings to local representatives in Manito, Albay.','Aaron Funa at the 2026 Annual International Forum on Public Governance in Hanoi, Viet Nam.']
 const hero=get(src,/(<div id="top"[\s\S]*?)<section class="impact/).replace('Explore research ↓','Research →').replace('View photos ↓','Photos →').replace('#publications','#research')
-const counts=join(S.impact.match(/<a class="metric"[\s\S]*?<\/a>/g).slice(0,4))
 const images={'story-workload':'portfolio-3.jpeg','story-forum':'pic4.jpg','story-sorsu':'portfolio-1.webp','story-synapse':'pic2.jpg','story-talas':'portfolio-3.jpeg','story-biology':'pic0.jpg','story-dost':'portfolio-4.jpeg'}
 const thumb=x=>x.photo?`<figure><img src="${x.photo}" alt="${esc(x.caption||x.title)}" loading="lazy">${x.caption?'<figcaption>'+esc(x.caption)+'</figcaption>':''}</figure>`:images[x.id]?`<img src="${images[x.id]}" loading="lazy" alt="">`:''
-page('index','Home',hero+`<div class="container" id="homecounts">${counts}</div>`+section(`<p class="note">Google Scholar · ${get(S.impact,/<time data-checked="scholar">(.*?)<\/time>/)} · ${more("research","Metrics and sources")}</p><h2>Featured work</h2><div class="tiles">${join([['frameworks','How nursing students check AI advice',1],['synapse','Health education in Sorsogon City',2],['danao','Conservation at Nag-Aso Lake',3]].map(([k,t,i])=>`<a class="newslink" href="${k}.html">${photo(i,pics[i])}${t} ↗</a>`))}</div><h2>Latest news</h2><div class="tiles">${join(stories.slice(0,3).map(x=>`<a class="newslink" href="${x.id}.html">${thumb(x)}<small>${x.date}</small><h3>${x.title}</h3></a>`))}</div>${more('news','All news')}`))
+// Keep the front page short. Detailed records and all articles live on their own URLs.
+const directory=[
+ ['Profile',{about:'Biography & credentials',career:'Career & appointments',awards:'Awards',service:'Professional service',events:'Presentations & training'}],
+ ['Academic work',{research:'Research & impact',publications:'Publications',frameworks:'Teaching frameworks',books:'Books'}],
+ ['Community',{extension:'Community projects',synapse:'Program SYNAPSE',talas:'Project TALAS',danao:'Project DANAO'}],
+ ['Updates',{news:'News & activities',gallery:'Photo gallery',contact:'Contact'}]
+]
+const homeStyles=`<style>
+#top .hero-inner{min-height:0;padding-block:clamp(40px,4vw,70px)}
+#top .selected-work{grid-template-columns:auto 1fr auto;align-items:center;gap:16px 30px;padding-block:20px}
+#top .selected-work .selected-label{grid-column:auto}
+#top .selected-work a{overflow-wrap:anywhere;line-height:1.35}
+#top .selected-work a:last-child{font:500 15px/1.5 var(--sans)}
+.home-directory{display:grid;grid-template-columns:1.15fr 1fr 1fr .85fr;gap:30px;padding-block:36px 46px}
+.home-directory h2{font:400 clamp(24px,2vw,32px)/1.25 var(--serif);letter-spacing:-.025em;margin:0 0 12px;padding:0 0 10px;border-bottom:1px solid var(--rule);color:var(--ink)}
+.home-directory a{display:block;width:fit-content;color:var(--green);font:500 16px/1.35 var(--sans);padding:7px 0;text-decoration:none}
+.home-directory a:hover,.home-directory a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:940px){.home-directory{grid-template-columns:1fr 1fr;gap:22px}}
+@media(max-width:700px){#top .selected-work{grid-template-columns:1fr;gap:8px}#top .hero-inner{padding-block:32px}.home-directory{gap:22px 15px;padding-block:26px}.home-directory h2{font-size:21px}.home-directory a{font-size:15px;padding-block:9px}}
+</style>`
+const intro=hero.split('<div class="container"><div class="selected-work">')[0]
+if(intro===hero)throw Error("Homepage introduction marker missing")
+const latest=stories[0]
+page('index','Home',homeStyles+intro+`<div class="container"><div class="selected-work"><span class="selected-label">Latest news</span>${tag(latest.id,latest.title)}${tag('news','All news')}</div></div></div><nav class="container home-directory" aria-label="Browse by section">${join(directory.map(([title,items])=>`<div><h2>${title}</h2>${join(Object.entries(items).map(([key,name])=>tag(key,name)))}</div>`))}</nav>`)
 page('about','Biography & credentials',S.about.replace('Manila · 2023','Manila · 2020–2023').replace('University · 2019','University · 2014–2019').replace('Bicol University · 2014','Bicol University · 2011–2014').replace('Legazpi · 2014','Legazpi · 2013–2014').replace('Bicol University · 2011</','Bicol University · 2007–2011</').replace('Philippines</span></div><div class="edu-row','Philippines · Nursing licensure, 2011 · Teacher licensure, 2014</span></div><div class="edu-row')+section(`<h2>Professional record</h2>${more('career','Appointments and project roles')} &nbsp; ${more('service','Memberships and mentoring')} &nbsp; ${more('awards','Awards')}`))
 const row=([a,b,c])=>`<div class="record"><small>${esc(a)}</small><div><strong>${esc(b)}</strong><small>${esc(c)}</small></div></div>`,list=arr=>join(arr.map(row)),fold=(title,arr,open=false)=>`<details ${open?'open':''}><summary>${title} <small>${arr.length}</small></summary>${list(arr)}</details>`,groupsOf=arr=>[...new Set(arr.map(x=>x[0]))].map(y=>[y,arr.filter(x=>x[0]===y)])
 page('career','Career & appointments',section(`<h2>Clinical practice, teaching and research</h2>${list(D.jobs)}<h2>Research support</h2>${list(D.grants)}`),'about')
@@ -126,13 +148,16 @@ export async function buildPortfolio(html){
  for(let i=0;i<5;i++)await fs.copyFile('photos/pic'+i+'.jpg','dist/pic'+i+'.jpg')
  await fs.writeFile('dist/editor.html',html.replace('content="index, follow"','content="noindex, nofollow"').replace('Editing mode ·','Source editor for the biography, homepage, books, projects and news. Publication and archive data are in portfolio/record.json. ·'))
  const domain='https://funaaaronaytona.github.io/'
+ const expected=['about','career','awards','service','events','research','publications','frameworks','books','extension','synapse','talas','danao','news','gallery','contact']
+ for(const key of expected)if(!pages[key]||!pages.index.includes('href="'+key+'.html"'))throw Error("Missing homepage destination "+key)
+ if(/<section |class="gridlinks"|href="#(about|news|research|publications|awards|books|contact)"/.test(pages.index.split('<body>')[1].split('</main>')[0]))throw Error('Homepage must be a short introduction and directory')
  for(const [slug,page] of Object.entries(pages)){
    if(!page.includes('<h1') || !page.includes('</html>')) throw Error('Incomplete page '+slug)
    for(const [,key] of page.matchAll(/href="([a-z-]+)\.html/g)) if(!Object.hasOwn(pages,key))throw Error('Broken page link '+key)
    await fs.writeFile('dist/'+slug+'.html',page)
  }
  await fs.writeFile("dist/dashboard.html",pages.index)
- console.log("Restored homepage check",pages.index.includes('class="hero-inner"')||pages.index.includes('container hero-inner'),pages.index.includes('class="gridlinks"'),"public pages",Object.keys(pages).length)
+ console.log("Checked homepage and all 16 section links")
  const sitemap=Object.keys(pages).map(slug=>'<url><loc>'+domain+(slug==='index'?'':slug+'.html')+'</loc></url>').join('\n')
  await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemap+'\n</urlset>\n')
  // Check the previous public deployment independently of this build.
