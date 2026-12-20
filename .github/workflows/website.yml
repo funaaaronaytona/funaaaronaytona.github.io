@@ -23,7 +23,7 @@ jobs:
           node-version: '22'
       - name: Test and refresh research metrics
         env:
-          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY || secrets.SERPAPI }}
         run: |
           node scripts/refresh-metrics.mjs --test
           node scripts/refresh-metrics.mjs
