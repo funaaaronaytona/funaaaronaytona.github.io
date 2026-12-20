@@ -1,11 +1,17 @@
 import fs from 'node:fs/promises'
-function generate(html,D,css,client){
+function generate(html,D,css,client,additions={stories:[],photos:[]}){
 const pages={},base='https://funaaaronaytona.github.io/',esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'),join=a=>a.join(''),tag=(id,label)=>`<a href="${id}.html">${label}</a>`,more=(id,label)=>`<a class="readmore" href="${id}.html">${label} →</a>`,section=(s,cls='')=>`<div class="container port ${cls}">${s}</div>`,get=(x,r)=>x.match(r)?.[1]||'',photo=(i,alt)=>`<img src="pic${i}.jpg" alt="${esc(alt)}" loading="lazy">`
 let files=[],src=html.replace(/data:image\/(webp|jpeg);base64,([\w/+]+=*)/g,(_,format,b)=>{let name='portfolio-'+files.length+'.'+format;files.push([name,b]);return name})
 const S=Object.fromEntries(src.match(/<section[^>]*>[\s\S]*?<\/section>/g).map(x=>[get(x,/id="(.*?)"/),x]))
 const nav={index:'Home',about:'About',research:'Research',publications:'Publications',books:'Books',extension:'Extension',news:'News',gallery:'Gallery',contact:'Contact'},groups={about:{about:'Biography',career:'Career',awards:'Awards',service:'Professional service',events:'Presentations & training'},research:{research:'Research overview',frameworks:'Teaching frameworks',publications:'Publications'},extension:{extension:'Projects',synapse:'Program SYNAPSE',talas:'Project TALAS',danao:'Project DANAO'}}
 const routes={photos:'gallery',impact:'research',visuals:'research',leadership:'career',...Object.fromEntries([...Object.keys(nav),...Object.values(groups).flatMap(Object.keys)].map(k=>[k,k]))}
 const stories=S.news.match(/<article class="story[^>]*>[\s\S]*?<\/article>/g).map(x=>{let id=get(x,/id="(.*?)"/);routes[id]=id;return {id,title:get(x,/<h3[^>]*>(.*?)<\/h3>/),date:get(x,/<strong[^>]*>(.*?)<\/strong>/)+' · '+get(x,/<span[^>]*>(.*?)<\/span>/),body:x.slice(x.indexOf('</h3>')+5).replace(/<details[^>]*>.*?<\/summary>|<\/details>|<\/div>|<\/article>/g,'').replace('Funa presented related work','Funa presented related work').replace('a medium improvement in test scores (Cohen’s d = 0.539)','a change in the class mean from 4.84 to 6.11 out of 20 (Table 5)')}})
+for(const item of additions.stories.slice().reverse()){
+ const paragraphs=item.body.split(/\n\s*\n/).map(p=>'<p>'+esc(p).replace(/\n/g,'<br>')+'</p>').join('');
+ const source=item.source?'<p><a class="readmore" href="'+esc(item.source)+'" target="_blank" rel="noopener noreferrer">Original source ↗</a></p>':'';
+ stories.unshift({id:item.id,title:esc(item.title).replaceAll('$','&#36;'),date:esc(item.date),body:paragraphs+source,photo:item.photo,caption:item.caption});
+ routes[item.id]=item.id;
+}
 const head=src.slice(0,src.indexOf('</head>')),header=get(src,/(<header class="site-header"[\s\S]*?<\/header>)/),syn=src.match(/<script>[\s\S]*?<\/script>/g)[2],viewer=get(S.visuals,/(<dialog[\s\S]*?<\/dialog>)/)
 const linkmap=x=>x.replace(/href="#([\w-]+)"/g,(s,k)=>routes[k]?`href="${routes[k]}.html"`:s)
 function page(id,title,body,group=id){
@@ -21,7 +27,7 @@ let pics=['Students collaborate on a science task in a classroom.','Nursing stud
 const hero=get(src,/(<div id="top"[\s\S]*?)<section class="impact/).replace('Explore research ↓','Research →').replace('View photos ↓','Photos →').replace('#publications','#research')
 const counts=join(S.impact.match(/<a class="metric"[\s\S]*?<\/a>/g).slice(0,4))
 const images={'story-workload':'portfolio-3.jpeg','story-forum':'pic4.jpg','story-sorsu':'portfolio-1.webp','story-synapse':'pic2.jpg','story-talas':'portfolio-3.jpeg','story-biology':'pic0.jpg','story-dost':'portfolio-4.jpeg'}
-const thumb=x=>images[x.id]?`<img src="${images[x.id]}" loading="lazy" alt="">`:''
+const thumb=x=>x.photo?`<figure><img src="${x.photo}" alt="${esc(x.caption||x.title)}" loading="lazy">${x.caption?'<figcaption>'+esc(x.caption)+'</figcaption>':''}</figure>`:images[x.id]?`<img src="${images[x.id]}" loading="lazy" alt="">`:''
 page('index','Home',hero+`<div class="container" id="homecounts">${counts}</div>`+section(`<p class="note">Google Scholar · ${get(S.impact,/<time data-checked="scholar">(.*?)<\/time>/)} · ${more("research","Metrics and sources")}</p><h2>Featured work</h2><div class="tiles">${join([['frameworks','How nursing students check AI advice',1],['synapse','Health education in Sorsogon City',2],['danao','Conservation at Nag-Aso Lake',3]].map(([k,t,i])=>`<a class="newslink" href="${k}.html">${photo(i,pics[i])}${t} ↗</a>`))}</div><h2>Latest news</h2><div class="tiles">${join(stories.slice(0,3).map(x=>`<a class="newslink" href="${x.id}.html">${thumb(x)}<small>${x.date}</small><h3>${x.title}</h3></a>`))}</div>${more('news','All news')}`))
 page('about','Biography & credentials',S.about.replace('Manila · 2023','Manila · 2020–2023').replace('University · 2019','University · 2014–2019').replace('Bicol University · 2014','Bicol University · 2011–2014').replace('Legazpi · 2014','Legazpi · 2013–2014').replace('Bicol University · 2011</','Bicol University · 2007–2011</').replace('Philippines</span></div><div class="edu-row','Philippines · Nursing licensure, 2011 · Teacher licensure, 2014</span></div><div class="edu-row')+section(`<h2>Professional record</h2>${more('career','Appointments and project roles')} &nbsp; ${more('service','Memberships and mentoring')} &nbsp; ${more('awards','Awards')}`))
 const row=([a,b,c])=>`<div class="record"><small>${esc(a)}</small><div><strong>${esc(b)}</strong><small>${esc(c)}</small></div></div>`,list=arr=>join(arr.map(row)),fold=(title,arr,open=false)=>`<details ${open?'open':''}><summary>${title} <small>${arr.length}</small></summary>${list(arr)}</details>`,groupsOf=arr=>[...new Set(arr.map(x=>x[0]))].map(y=>[y,arr.filter(x=>x[0]===y)])
@@ -45,7 +51,7 @@ const score=(label,n)=>`<div class="score ${label==='Pretest'?'pre':''}"><span>$
 page('frameworks','Teaching frameworks',section(`<h2>Biology and sustainable development</h2><div class="duo"><div>${photo(0,pics[0])}<small>Classroom collaboration · An illustration of the learning setting</small></div><div><h3>I-STEM-PBL-ESD</h3><p>Funa, Lydia S. Roleda and Maricar S. Prudente bring three approaches together. Each answers a different question in lesson planning.</p>${list([['Integrated STEM','What knowledge is needed?','Connect science, technology, engineering and mathematics.'],['Problem-based learning','What problem drives inquiry?','Start with a real situation that needs an explanation or solution.'],['Education for sustainable development','What consequences matter?','Consider how choices affect communities and ecosystems, as in the study of Philippine pili.']])}<a class="readmore" href="${D.papers[44][3]}">Read the 2024 framework chapter ↗</a></div></div><div class="duo"><div><h3>Biomolecules test · Mean score out of 20</h3>${score('Pretest',4.84)}${score('Posttest',6.11)}<small>Both bars use the full 0–20 scale. Higher scores indicate more correct answers.</small></div><div><p>The same 38 Grade 11 STEM students took the conceptual understanding test before and after a six-week integrated STEM and problem-based learning module. Mean scores rose, though the study had no comparison group. Other influences on learning cannot be ruled out.</p><a class="readmore" href="${D.papers[12][3]}">Funa (2026) · Table 5, total MCU score ↗</a></div></div><h2>Reflect–Compare–Revise</h2><div class="duo"><div>${photo(1,pics[1])}<small>Bedside simulation · An illustration of nursing education</small></div><div><p>In a classroom inquiry with 40 nursing students, Funa, Jhonner D. Ricafort and Renz Alvin E. Gabay examined how students used ChatGPT while preparing care plans.</p><ol class="process"><li><b>Reflect</b>Write an independent plan and identify uncertainties before consulting AI.</li><li><b>Compare</b>Check suggestions against the initial plan, patient information and clinical evidence. Identify gaps or contradictions.</li><li><b>Revise</b>Decide which changes to accept or reject. Document the reasoning and acknowledge AI use.</li></ol><a href="${D.papers[10][3]}" class="readmore">Classroom process adapted from Table 4 · Medical Science Educator ↗</a></div></div>`),'research')
 let shots=[...S.visuals.matchAll(/<a href="(https:[^"]+jpg)"><img .*?alt="([^"]+)"/g)].map(x=>x.slice(1))
 const album=items=>`<div class="mosaic">${join(items.map(([url,alt])=>`<figure><a href="${url}"><img loading="lazy" src="${url}" alt="${alt}"></a><figcaption>${alt}</figcaption></figure>`))}</div>`
-page('gallery','Photo gallery',section(`<h2>Teaching, fieldwork & conferences</h2>${album(pics.map((a,i)=>['pic'+i+'.jpg',a]))}<h2>Barangay Sampaloc · October 2024</h2>${album(shots)}<p>Photographs by Dr. Aaron A. Funa · ${more('synapse','Read about SYNAPSE')}</p><h2>Portraits & recognition</h2>${album([['portfolio-0.webp','Aaron Aytona Funa'],['portfolio-1.webp','Formal portrait'],['portfolio-4.jpeg','DOST–SEI Plaque of Achievement · 2024']])}<h2>Programs & books</h2>${album([['portfolio-2.jpeg','SYNAPSE community sessions'],['portfolio-3.jpeg','Project TALAS'],['book-0.jpg','Nutrition & Diet Therapy'],['book-1.jpg','Research 1'],['book-2.jpg','Research 2']])}${get(S.awards,/(<a class="text-link".*?<\/a>)/)}`)+viewer)
+page('gallery','Photo gallery',section(`${additions.photos.length?'<h2>Recent additions</h2>'+album(additions.photos.map(p=>[p.url,esc(p.caption)])):''}<h2>Teaching, fieldwork & conferences</h2>${album(pics.map((a,i)=>['pic'+i+'.jpg',a]))}<h2>Barangay Sampaloc · October 2024</h2>${album(shots)}<p>Photographs by Dr. Aaron A. Funa · ${more('synapse','Read about SYNAPSE')}</p><h2>Portraits & recognition</h2>${album([['portfolio-0.webp','Aaron Aytona Funa'],['portfolio-1.webp','Formal portrait'],['portfolio-4.jpeg','DOST–SEI Plaque of Achievement · 2024']])}<h2>Programs & books</h2>${album([['portfolio-2.jpeg','SYNAPSE community sessions'],['portfolio-3.jpeg','Project TALAS'],['book-0.jpg','Nutrition & Diet Therapy'],['book-1.jpg','Research 1'],['book-2.jpg','Research 2']])}${get(S.awards,/(<a class="text-link".*?<\/a>)/)}`)+viewer)
 let projects=S.extension.match(/<article[\s\S]*?<\/article>/g)
 page('extension','Community projects',section(`<div class="tiles">${join([['synapse','Program SYNAPSE','Health education with barangay partners',2],['talas','Project TALAS','Teacher development and workload policy',null],['danao','Project DANAO','Use and conservation of Nag-Aso Lake',3]].map(([id,title,desc,i])=>`<a href="${id}.html">${i===null?'<img src="portfolio-3.jpeg" alt="Project TALAS banner">':photo(i,pics[i])}<h3>${title} ↗</h3><small>${desc}</small></a>`))}</div><h2>Earlier outreach</h2>${list(D.early)}`))
 page('synapse','Program SYNAPSE',section(`${projects[0]}<h2>Working with residents</h2><p>On October 9, 2024, 48 residents and 32 facilitators joined the first mental health session in Barangay Sampaloc. The session explored self-care and compassion. These figures describe attendance at one event.</p><a class="readmore" href="${get(S.visuals,/href="(https:\/\/sorsu.edu.ph\/sorsu-program[^"]+)/)}">SorSU session report ↗</a><p>In Barangay Salog, the 2026 Nutrimove sessions took place on April 22, April 29 and May 6.</p>${more('story-synapse','Read the Salog story')}<p><a class="readmore" href="${D.papers[3][3]}">Community voices · Qualitative process evaluation ↗</a></p>${more('gallery','Browse photographs')}`,'narrow'),'extension')
@@ -83,8 +89,39 @@ photos.forEach((a,j)=>a.onclick=e=>{if(e.ctrlKey||e.metaKey)return;e.preventDefa
 btn[0].onclick=()=>show(i-1);btn[1].onclick=()=>show(i+1);btn[2].onclick=()=>viewer.close();viewer.onkeydown=e=>{if(e.key==='ArrowLeft')show(i-1);if(e.key==='ArrowRight')show(i+1)}
 }
 }
+export async function readAdditions(){
+ const entries=await fs.readdir('updates',{withFileTypes:true}).catch(e=>{if(e.code==='ENOENT')return [];throw e});
+ const photos=[], stories=[], names=new Set();
+ await fs.mkdir('dist/updates',{recursive:true});
+ for(const e of entries){
+  if(!e.isFile()||!/^[a-z0-9][a-z0-9.-]*\.(jpeg|jpg|png|webp)$/i.test(e.name))continue;
+  const url='updates/'+e.name;
+  await fs.copyFile(url,'dist/'+url);
+  photos.push({url,caption:e.name.replace(/\.[^.]+$/,'').replace(/[-.]/g,' ')});
+  names.add(e.name);
+ }
+ for(const e of entries){
+  if(!e.isFile()||!/^[a-z0-9][a-z0-9-]*\.txt$/.test(e.name))continue;
+  const raw=(await fs.readFile('updates/'+e.name,'utf8')).replace(/\r\n/g,'\n').trim();
+  const split=raw.indexOf('\n\n');
+  if(split<0){console.warn('Skipping unfinished news file',e.name);continue}
+  const meta=Object.fromEntries(raw.slice(0,split).split('\n').map(l=>{const i=l.indexOf(':');return [l.slice(0,i).trim().toLowerCase(),l.slice(i+1).trim()]}));
+  const {title,date}=meta,body=raw.slice(split+2).trim();
+  if(!title||!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!body){console.warn('Skipping incomplete news file',e.name);continue}
+  let source='';
+  try{const u=new URL(meta.source);if(u.protocol==='https:'&&!u.username&&!u.password)source=u.href}catch{}
+  const photo=names.has(meta.photo)?'updates/'+meta.photo:'';
+  if(photo&&meta.caption)photos.find(p=>p.url===photo).caption=meta.caption;
+  stories.push({id:'update-'+e.name.slice(0,-4),title,date,body,source,photo,caption:meta.caption||''});
+ }
+ stories.sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
+ return {stories,photos};
+}
+
 export async function buildPortfolio(html){
- const {pages,files}=generate(html,JSON.parse(await fs.readFile('portfolio/record.json','utf8')),await fs.readFile('portfolio/site.css','utf8'),client.toString())
+ await fs.writeFile('dist/manage.html',await fs.readFile('updates/manage-template.html','utf8'));
+ const additions=await readAdditions();
+ const {pages,files}=generate(html,JSON.parse(await fs.readFile('portfolio/record.json','utf8')),await fs.readFile('portfolio/site.css','utf8'),client.toString(),additions)
  for(const [name,b64] of files)await fs.writeFile('dist/'+name,Buffer.from(b64,'base64'))
  for(let i=0;i<5;i++)await fs.copyFile('photos/pic'+i+'.jpg','dist/pic'+i+'.jpg')
  await fs.writeFile('dist/editor.html',html.replace('content="index, follow"','content="noindex, nofollow"').replace('Editing mode ·','Source editor for the biography, homepage, books, projects and news. Publication and archive data are in portfolio/record.json. ·'))
