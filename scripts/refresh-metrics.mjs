@@ -139,6 +139,8 @@ async function main(){
  await fs.writeFile('dist/index.html',await enrich(render(html,metrics)));
  await fs.writeFile('dist/metrics.json',JSON.stringify(metrics,null,2)+'\n');
  for(const file of ['robots.txt','sitemap.xml'])await fs.copyFile(file,'dist/'+file);
+ // Preserve Search Console ownership across daily builds.
+ await fs.writeFile('dist/google7910717503d7c6d9.html','google-site-verification: google7910717503d7c6d9.html');
  console.log('Website build completed.');
 }
 if(process.argv.includes('--test')){
