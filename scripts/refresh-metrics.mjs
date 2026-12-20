@@ -1,3 +1,4 @@
+import {buildPortfolio} from './pages.mjs';
 import fs from 'node:fs/promises';
 const ORCID='0000-0002-6648-8825';
 const AUTHOR='p3hOH8gAAAAJ';
@@ -136,9 +137,9 @@ async function main(){
  }
  await fs.mkdir('dist',{recursive:true});
  const html=await fs.readFile('index.html','utf8');
- await fs.writeFile('dist/index.html',await enrich(render(html,metrics)));
+ await buildPortfolio(await enrich(render(html,metrics)));
  await fs.writeFile('dist/metrics.json',JSON.stringify(metrics,null,2)+'\n');
- for(const file of ['robots.txt','sitemap.xml'])await fs.copyFile(file,'dist/'+file);
+ for(const file of ['robots.txt'])await fs.copyFile(file,'dist/'+file);
  // Preserve Search Console ownership across daily builds.
  await fs.writeFile('dist/google7910717503d7c6d9.html','google-site-verification: google7910717503d7c6d9.html');
  console.log('Website build completed.');
