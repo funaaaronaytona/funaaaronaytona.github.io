@@ -96,5 +96,16 @@ export async function buildPortfolio(html){
  }
  const sitemap=Object.keys(pages).map(slug=>'<url><loc>'+domain+(slug==='index'?'':slug+'.html')+'</loc></url>').join('\n')
  await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemap+'\n</urlset>\n')
+ // Check the previous public deployment independently of this build.
+ // Do not block publishing a repair if the old site or CDN is unavailable.
+ const checks=['','sitemap.xml','about.html','publications.html?type=Journal&year=2026','gallery.html','frameworks.html']
+ for(const path of checks){
+  try{
+   const response=await fetch(domain+path,{redirect:'error',signal:AbortSignal.timeout(5000)})
+   const body=await response.text()
+   const count=path==='sitemap.xml'?(body.match(/<loc>/g)||[]).length:body.includes('href="about.html"')?'multipage':'other'
+   console.log('Previous deployment audit',path||'homepage',response.status,count)
+  }catch{console.log('Previous deployment unavailable',path)}
+ }
  console.log('Built '+Object.keys(pages).length+' pages')
 }
