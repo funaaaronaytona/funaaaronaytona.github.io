@@ -26,3 +26,5 @@ The sitemap and robots file are configured for the public URL; Google Search Con
 
 This website contains selected publications and public professional information, not a complete CV. Confirm formal degree wording and award names before treating it as an official CV.
 
+## Troubleshooting a deployment
+After adding or updating `SERPAPI_KEY`, start a fresh workflow run using **Run workflow** rather than rerunning an old build. An older run may contain a duplicate Pages artifact. The build log should show `Google Scholar metrics refreshed` and `ORCID public work and review totals refreshed`.
