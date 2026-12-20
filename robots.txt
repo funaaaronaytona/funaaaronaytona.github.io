@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Sitemap: https://funaaaronaytona.github.io/sitemap.xml
+
