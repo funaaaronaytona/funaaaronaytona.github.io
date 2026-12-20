@@ -21,47 +21,14 @@ function page(id,title,body,group=id){
  let top=header.replace(/(<nav[^>]*>).*?<\/nav>/,'$1'+links(nav)+'</nav>').replace('href="#top"','href="index.html"')
  const sub=groups[group]?`<nav class="container subnav" aria-label="Section pages">${links(groups[group])}</nav>`:''
  let main=linkmap(body).replace(/<button class="editor-only[^>]*>.*?<\/button>/g,'').replace(/<a class="editor-only[^>]*>.*?<\/a>/g,'')
- pages[id]=`${h}<style>${css}</style></head><body><a class="skip" href="#main">Skip to content</a>${top}<main id="main">${home?'':`<div class="band"><div class="container"><p>Aaron Aytona Funa &nbsp; / &nbsp; ${nav[group]||'Portfolio'}</p><h1>${title}</h1></div></div>`}${sub}${main}</main><footer class="footer"><div class="container footer-inner"><span>© 2026 Aaron Aytona Funa</span><div class="footer-links">${tag('career','Career')}${tag('awards','Awards')}${tag('events','Events')}${tag('contact','Contact')}<a href="#">Back to top ↑</a></div></div></footer>${home?syn.replace("$('.portrait'),$('.hero-intro')","$('.identity img'),$('.affil')"):''}<script>(${client})(${home?JSON.stringify(routes):'{}'})</script></body></html>`
+ pages[id]=`${h}<style>${css}</style></head><body><a class="skip" href="#main">Skip to content</a>${top}<main id="main">${home?'':`<div class="band"><div class="container"><p>Aaron Aytona Funa &nbsp; / &nbsp; ${nav[group]||'Portfolio'}</p><h1>${title}</h1></div></div>`}${sub}${main}</main><footer class="footer"><div class="container footer-inner"><span>© 2026 Aaron Aytona Funa</span><div class="footer-links">${tag('career','Career')}${tag('awards','Awards')}${tag('events','Events')}${tag('contact','Contact')}<a href="#">Back to top ↑</a></div></div></footer>${home?syn:''}<script>(${client})(${home?JSON.stringify(routes):'{}'})</script></body></html>`
 }
 let pics=['Students collaborate on a science task in a classroom.','Nursing students practise assessment and documentation in a supervised bedside simulation.','A caregiver and infant take part in Program SYNAPSE.','Project DANAO presents research findings to local representatives in Manito, Albay.','Aaron Funa at the 2026 Annual International Forum on Public Governance in Hanoi, Viet Nam.']
 const hero=get(src,/(<div id="top"[\s\S]*?)<section class="impact/).replace('Explore research ↓','Research →').replace('View photos ↓','Photos →').replace('#publications','#research')
 const counts=join(S.impact.match(/<a class="metric"[\s\S]*?<\/a>/g).slice(0,4))
 const images={'story-workload':'portfolio-3.jpeg','story-forum':'pic4.jpg','story-sorsu':'portfolio-1.webp','story-synapse':'pic2.jpg','story-talas':'portfolio-3.jpeg','story-biology':'pic0.jpg','story-dost':'portfolio-4.jpeg'}
 const thumb=x=>x.photo?`<figure><img src="${x.photo}" alt="${esc(x.caption||x.title)}" loading="lazy">${x.caption?'<figcaption>'+esc(x.caption)+'</figcaption>':''}</figure>`:images[x.id]?`<img src="${images[x.id]}" loading="lazy" alt="">`:''
-const boardStyle=`<style>
-#top.deck{padding:clamp(16px,3vh,36px) 0 24px}
-.deck .board{width:min(94%,1240px);margin:auto}
-.deck .identity{display:flex;align-items:center;gap:22px;margin-bottom:20px}
-.deck .identity img{width:clamp(82px,9vw,122px);aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 25%;border:2px solid #d7be8b;background:#eae3d5}
-.deck #person-name{display:inline;font:400 clamp(36px,4.1vw,65px)/1.02 var(--serif);letter-spacing:-.04em;margin:0;color:#fff}
-.deck #person-name i{color:#f0ce91;display:inline}
-.deck #person-credentials{display:inline-block;margin:0 0 0 15px;font:500 clamp(17px,1.5vw,24px) var(--serif);letter-spacing:.01em;color:#f0ce91}
-.deck .affil{font:400 clamp(14px,1.2vw,18px)/1.4 var(--sans);margin:9px 0 0;color:#dcebea}
-.deck .motion{margin-left:auto;flex:none;color:white;font-size:14px;padding:10px}
-.deck .gridlinks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(115px,16vh,175px);gap:12px}
-.deck .cell{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;display:flex;align-items:flex-end;justify-content:space-between;padding:clamp(14px,1.5vw,24px);background:#18474cda;color:white;font:400 clamp(22px,2.1vw,34px)/1.08 var(--serif);letter-spacing:-.025em;text-decoration:none;box-shadow:inset 0 0 0 1px #ffffff25}
-.deck .cell:after{content:'↗';position:absolute;right:15px;top:10px;font:20px var(--sans);transition:transform .25s}
-.deck .cell:hover:after{transform:translate(3px,-3px)}
-.deck .cell:hover,.deck .cell:focus-visible{outline:3px solid #f6d290;outline-offset:2px}
-.deck .cell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%;z-index:-2;animation:drift 15s ease-in-out infinite alternate}
-.deck .cell:nth-child(even) img{animation-delay:-9s}
-.deck .cell:has(img):before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#02162950,transparent 27%,#021324e8 100%);z-index:-1}
-.deck .cell:nth-child(1),.deck .cell:nth-child(9){background:#f1e8d6;color:#102d38}
-.deck .cell:nth-child(4),.deck .cell:nth-child(7){background:#b5dcd0;color:#103541}
-.deck .cell:nth-child(2),.deck .cell:nth-child(6){grid-column:span 2}
-.deck .cell:nth-child(2){background:#183e59a6}
-.deck .cell:nth-child(2):before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse at 85% 0%,transparent 0 10px,#94dfd962 11px 11.7px,transparent 12.5px 17px);mask-image:linear-gradient(90deg,transparent 15%,black);animation:drift 9s ease-in-out infinite alternate}
-@keyframes drift{from{transform:scale(1.01)}to{transform:scale(1.14) translateX(-2%)}}
-.still .deck .cell img,.still .deck .cell:before{animation:none}
-.deck .shortcuts{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;margin-top:15px}
-.deck .shortcuts a{color:#f4e2bf;font:500 16px/1.6 var(--sans);padding:5px 0}
-.deck .shortcuts a:hover{text-decoration:underline}
-@media(max-width:850px){.deck .gridlinks{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:clamp(80px,11svh,110px);gap:9px}.deck .cell:nth-child(2),.deck .cell:nth-child(6){grid-column:auto}.deck .identity{gap:12px;position:relative}.deck #person-credentials{display:block;margin:6px 0}.deck #person-name{font-size:clamp(26px,6vw,40px)}.deck .identity img{width:72px}.deck .motion{position:absolute;left:0;top:calc(50% + 32px);font-size:12px}.deck .identity>a{margin-bottom:24px}.deck .cell{font-size:clamp(18px,4vw,23px);border-radius:12px;padding:12px}.deck .shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}.deck .shortcuts a{font-size:14px}.deck .cell:after{font-size:16px;right:10px;top:6px}.deck .affil{font-size:13px}.deck .board{width:92%}}
-@media(prefers-reduced-motion:reduce){.deck .cell img,.deck .cell:before{animation:none!important}}
-</style>`
-const cards=[['about','About me'],['research','Research & impact'],['publications','Publications','pic0.jpg'],['books','Books'],['awards','Awards','portfolio-4.jpeg'],['news','News & activities',stories[0].photo||images[stories[0].id]||'pic4.jpg'],['career','Career'],['gallery','Photo gallery','pic1.jpg'],['service','Professional service'],['synapse','Program SYNAPSE','pic2.jpg'],['talas','Project TALAS','portfolio-3.jpeg'],['danao','Project DANAO','pic3.jpg'],['frameworks','Teaching frameworks'],['contact','Contact']]
-const dashboard=boardStyle+`<div class="hero deck" id="top"><canvas id="motion-art" aria-hidden="true"></canvas><div class="board"><div class="identity"><a href="about.html"><img src="portfolio-0.webp" alt="Biography of Aaron Aytona Funa"></a><div><h1 id="person-name">Aaron Aytona <i>Funa</i></h1><span id="person-credentials">PhD, MAN, MAEd, RN, LPT</span><p class="affil">Associate Professor · Sorsogon State University</p></div><button class="motion" type="button" aria-label="Pause animation">Ⅱ Pause</button></div><nav class="gridlinks" aria-label="Explore the portfolio">${join(cards.map(([id,label,img])=>`<a class="cell" href="${id}.html">${img?'<img alt="" src="'+img+'">':''}${label}</a>`))}</nav><nav class="shortcuts" aria-label="More sections">${join([['events','Presentations & training'],['extension','All community projects'],['news','Latest stories']].map(([id,label])=>tag(id,label+' →')))}</nav></div></div>`
-page('index','Home',dashboard+`<div class="container" id="homecounts">${counts}</div>`+section(`<p class="note">Google Scholar · ${get(S.impact,/<time data-checked="scholar">(.*?)<\/time>/)} · ${more("research","Metrics and sources")}</p><h2>Latest news</h2><div class="tiles">${join(stories.slice(0,3).map(x=>`<a class="newslink" href="${x.id}.html">${thumb(x)}<small>${x.date}</small><h3>${x.title}</h3></a>`))}</div>${more('news','All news')}`))
+page('index','Home',hero+`<div class="container" id="homecounts">${counts}</div>`+section(`<p class="note">Google Scholar · ${get(S.impact,/<time data-checked="scholar">(.*?)<\/time>/)} · ${more("research","Metrics and sources")}</p><h2>Featured work</h2><div class="tiles">${join([['frameworks','How nursing students check AI advice',1],['synapse','Health education in Sorsogon City',2],['danao','Conservation at Nag-Aso Lake',3]].map(([k,t,i])=>`<a class="newslink" href="${k}.html">${photo(i,pics[i])}${t} ↗</a>`))}</div><h2>Latest news</h2><div class="tiles">${join(stories.slice(0,3).map(x=>`<a class="newslink" href="${x.id}.html">${thumb(x)}<small>${x.date}</small><h3>${x.title}</h3></a>`))}</div>${more('news','All news')}`))
 page('about','Biography & credentials',S.about.replace('Manila · 2023','Manila · 2020–2023').replace('University · 2019','University · 2014–2019').replace('Bicol University · 2014','Bicol University · 2011–2014').replace('Legazpi · 2014','Legazpi · 2013–2014').replace('Bicol University · 2011</','Bicol University · 2007–2011</').replace('Philippines</span></div><div class="edu-row','Philippines · Nursing licensure, 2011 · Teacher licensure, 2014</span></div><div class="edu-row')+section(`<h2>Professional record</h2>${more('career','Appointments and project roles')} &nbsp; ${more('service','Memberships and mentoring')} &nbsp; ${more('awards','Awards')}`))
 const row=([a,b,c])=>`<div class="record"><small>${esc(a)}</small><div><strong>${esc(b)}</strong><small>${esc(c)}</small></div></div>`,list=arr=>join(arr.map(row)),fold=(title,arr,open=false)=>`<details ${open?'open':''}><summary>${title} <small>${arr.length}</small></summary>${list(arr)}</details>`,groupsOf=arr=>[...new Set(arr.map(x=>x[0]))].map(y=>[y,arr.filter(x=>x[0]===y)])
 page('career','Career & appointments',section(`<h2>Clinical practice, teaching and research</h2>${list(D.jobs)}<h2>Research support</h2>${list(D.grants)}`),'about')
@@ -164,10 +131,8 @@ export async function buildPortfolio(html){
    for(const [,key] of page.matchAll(/href="([a-z-]+)\.html/g)) if(!Object.hasOwn(pages,key))throw Error('Broken page link '+key)
    await fs.writeFile('dist/'+slug+'.html',page)
  }
- const links=[...pages.index.matchAll(/class="cell" href="([a-z-]+)\.html"/g)]
- if(links.length!==14||links.some(m=>!pages[m[1]]))throw Error("Incomplete dashboard")
- console.log("Dashboard verified",links.length,"links")
  await fs.writeFile("dist/dashboard.html",pages.index)
+ console.log("Restored homepage check",pages.index.includes('class="hero-inner"')||pages.index.includes('container hero-inner'),pages.index.includes('class="gridlinks"'),"public pages",Object.keys(pages).length)
  const sitemap=Object.keys(pages).map(slug=>'<url><loc>'+domain+(slug==='index'?'':slug+'.html')+'</loc></url>').join('\n')
  await fs.writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+sitemap+'\n</urlset>\n')
  // Check the previous public deployment independently of this build.
