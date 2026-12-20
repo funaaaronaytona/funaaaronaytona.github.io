@@ -1,0 +1,1 @@
+# Paste one public Facebook post link per line, newest first. Optional title after | and optional date after another |.
